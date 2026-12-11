@@ -24,6 +24,13 @@ export async function uploadPdf(file) {
   return data
 }
 
+export async function deleteSource(filename) {
+  const res = await fetch(`/api/sources/${encodeURIComponent(filename)}`, { method: 'DELETE' })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.detail || 'Löschen fehlgeschlagen')
+  return data
+}
+
 export const getQuestion = (level) => post('/question', { level })
 export const sendAnswer = (question, reference, answer) => post('/answer', { question, reference, answer })
 export const getHint = (question, reference) => post('/hint', { question, reference })

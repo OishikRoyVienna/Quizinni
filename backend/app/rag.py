@@ -69,5 +69,13 @@ def list_sources() -> list[str]:
     return sorted({m["source"] for m in res["metadatas"]})
 
 
+def delete_source(filename: str) -> int:
+    """Entfernt alle Chunks eines PDFs. Gibt die Anzahl gelöschter Chunks zurück."""
+    ids = _collection.get(where={"source": filename}, include=[])["ids"]
+    if ids:
+        _collection.delete(ids=ids)
+    return len(ids)
+
+
 def format_context(chunks: list[dict]) -> str:
     return "\n\n".join(f"[{c['source']}, Seite {c['page']}]\n{c['text']}" for c in chunks)

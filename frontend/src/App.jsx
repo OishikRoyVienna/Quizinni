@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Djinn from './Djinn.jsx'
 import Backdrop from './Backdrop.jsx'
 import Confetti from './Confetti.jsx'
-import { getHint, getQuestion, health, sendAnswer, uploadPdf } from './api.js'
+import { deleteSource, getHint, getQuestion, health, sendAnswer, uploadPdf } from './api.js'
 import './App.css'
 
 const STEPS = [100, 200, 500, 1000, 2000, 4000, 8000, 16000]
@@ -39,6 +39,22 @@ export default function App() {
       const res = await uploadPdf(file)
       setStatus(await health())
       say(`Fertig! ${res.chunks} Abschnitte gelernt. Bereit für die erste Frage?`)
+    } catch (err) {
+      say(err.message, 'sad', 2500)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function onDeleteSource(name) {
+    if (!window.confirm(`${name} entfernen? Der Djinni vergisst dann alles daraus.`)) return
+    setBusy(true)
+    try {
+      await deleteSource(name)
+      const s = await health()
+      setStatus(s)
+      if (s.sources.length === 0) setQuestion(null)
+      say(`${name} ist vergessen.`)
     } catch (err) {
       say(err.message, 'sad', 2500)
     } finally {
@@ -174,7 +190,21 @@ export default function App() {
               </div>
             )
           })}
-          {status && <p className="sources">Material: {status.sources.join(', ') || '–'}</p>}
+          {status && (
+            <div className="sources">
+              <p>Material:{hasMaterial ? '' : ' –'}</p>
+              <ul>
+                {status.sources.map((name) => (
+                  <li key={name}>
+                    <span>{name}</span>
+                    <button onClick={() => onDeleteSource(name)} disabled={busy} title={`${name} entfernen`} aria-label={`${name} entfernen`}>
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </aside>
       </main>
     </div>

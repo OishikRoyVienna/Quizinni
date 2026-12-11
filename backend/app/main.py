@@ -54,6 +54,14 @@ async def upload(file: UploadFile = File(...)):
     return {"file": file.filename, "chunks": n}
 
 
+@app.delete("/api/sources/{filename}")
+def delete_source(filename: str):
+    n = rag.delete_source(filename)
+    if n == 0:
+        raise HTTPException(404, f"{filename} ist nicht hochgeladen.")
+    return {"file": filename, "deleted": n}
+
+
 @app.post("/api/question")
 def question(req: QuestionRequest):
     q = quiz.generate_question(req.level, req.topic)
