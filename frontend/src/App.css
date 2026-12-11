@@ -16,7 +16,7 @@
 @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } }
 
 /* ---------- Hintergrund ---------- */
-.backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .backdrop::before {
   /* Arabeske: Muster aus achtzackigen Sternen */
   content: ''; position: absolute; inset: 0; opacity: 0.07;
